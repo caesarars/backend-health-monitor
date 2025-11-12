@@ -12,3 +12,7 @@ export function getBatchedVitals() {
   updatesCounter.inc();
   return getVitals();
 }
+
+export function caesar() {
+  return "CAESAR IS RICH MAN"
+}

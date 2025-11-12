@@ -3,6 +3,7 @@ import { Server } from "socket.io";
 import { app } from "./app";
 import { env } from "./lib/env";
 import { logger } from "./lib/logger";
+import { prisma } from "./lib/prisma";
 import { setupWS } from "./ws";
 
 const server = http.createServer(app);
@@ -21,7 +22,13 @@ server.listen(Number(env.PORT), () => {
 const shutdown = (sig: string) => {
   logger.info(`${sig} received, closing...`);
   io.close();
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } finally {
+      process.exit(0);
+    }
+  });
 };
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
